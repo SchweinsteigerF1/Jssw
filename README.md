@@ -47,6 +47,7 @@ O projeto está na versão **0.1.0** e foi desenvolvido em Python com a bibliote
 Algumas informações podem aparecer como `N/A`, `Offline` ou `Desktop / Sem bateria` quando o hardware ou utilitário correspondente não estiver disponível.
 
 ## Instalação
+### Em breve ele estara no AUR
 
 ```bash
 git clone https://github.com/SchweinsteigerF1/Jssw.git
