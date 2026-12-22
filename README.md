@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/logotipo.png" alt="Logotipo do Jssw" width="180">
+
 # Jssw
 
 ### Just a Simple System Watcher
@@ -18,6 +20,12 @@ Um painel rápido e elegante no terminal para visualizar informações do seu si
 **Jssw** mostra, em poucos segundos, dados do sistema, hardware, rede e energia diretamente no terminal.
 
 O projeto está na versão **0.1.0** e foi desenvolvido em Python com a biblioteca [Rich](https://github.com/Textualize/rich) para uma saída colorida e organizada.
+
+<div align="center">
+
+<img src="assets/jssw.png" alt="Tela do Jssw no terminal" width="760">
+
+</div>
 
 ## Informações exibidas
 
@@ -47,7 +55,8 @@ O projeto está na versão **0.1.0** e foi desenvolvido em Python com a bibliote
 Algumas informações podem aparecer como `N/A`, `Offline` ou `Desktop / Sem bateria` quando o hardware ou utilitário correspondente não estiver disponível.
 
 ## Instalação
-### Em breve ele estara no AUR
+
+### Em breve no AUR
 
 ```bash
 git clone https://github.com/SchweinsteigerF1/Jssw.git
@@ -95,17 +104,30 @@ Rede & Energia
   Bateria: Porcentagem e estado
 ```
 
+## Como funciona
+
+O Jssw consulta arquivos e utilitários do Linux, organiza os dados coletados e os apresenta no terminal com suporte de cores fornecido pela biblioteca Rich.
+
+<div align="center">
+
+<img src="assets/SchweinsteigerF1-Jssw-diagram.png" alt="Diagrama da arquitetura do Jssw" width="850">
+
+</div>
+
 ## Estrutura do projeto
 
 ```text
 Jssw/
 ├── jssw/
 │   └── jssw.py
+├── assets/
+│   ├── jssw.png
+│   ├── logotipo.png
+│   └── SchweinsteigerF1-Jssw-diagram.png
 ├── LICENSE
 ├── README.md
 └── .gitignore
 ```
-[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/schweinsteigerf1/jssw?utm_source=readme&utm_medium=badge)
 
 ## Licença
 
