@@ -66,9 +66,8 @@ python -m venv jssw/.venv
 source jssw/.venv/bin/activate
 python -m pip install rich
 
-# Na mesma pasta do jssw.py rode
-chmod +x ./jssw.py
-./jssw.py
+chmod +x ./jssw/jssw.py
+./jssw/jssw.py
 ```
 
 ## Uso
