@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import subprocess
 import os
+import configparser
 from rich.console import Console
 
 C = Console()
@@ -37,7 +38,6 @@ system = "Desconhecido"
 
 for linha in os_texto.splitlines():
     if linha.startswith("PRETTY_NAME="):
-        # Remove o prefixo e as aspas em volta do nome
         system = linha.split("=", 1)[1].strip('"')
         break
 
@@ -67,7 +67,6 @@ pacotes = str(len(pacotes_texto.splitlines())) + " (pacman)"
 
 ip_texto = subprocess.run(["ip", "-4", "-o", "addr", "show", "scope", "global"], capture_output=True, text=True).stdout.strip()
 ip_local = ip_texto.split()[3].split("/")[0] if ip_texto else "Offline"
-
 
 temp_raw = subprocess.run(["cat", "/sys/class/thermal/thermal_zone0/temp"], capture_output=True, text=True).stdout.strip()
 temp = f"{int(temp_raw) / 1000:.1f}°C" if temp_raw.isdigit() else "N/A"
@@ -100,7 +99,6 @@ cpu_uso = "N/A"
 top_texto = subprocess.run(["top", "-bn1"], capture_output=True, text=True).stdout
 for linha in top_texto.splitlines():
     if "Cpu(s)" in linha:
-        # Pega o valor antes de 'id' (idle/ocioso) e subtrai de 100
         partes = linha.replace(",", ".").split()
         for i, p in enumerate(partes):
             if p.startswith("id"):
@@ -108,6 +106,79 @@ for linha in top_texto.splitlines():
                 cpu_uso = f"{100 - ocioso:.1f}%"
                 break
         break
+
+sessao = os.environ.get("XDG_SESSION_TYPE", "").capitalize()
+
+de = os.environ.get("XDG_CURRENT_DESKTOP") or os.environ.get("DESKTOP_SESSION") or "Nenhum / TTY"
+if ":" in de:
+    de = de.split(":")[-1]
+
+wms_conhecidos = [
+    "hyprland", "sway", "i3", "bspwm", "dwm", "awesome", "openbox", "fluxbox",
+    "qtile", "xmonad", "herbstluftwm", "wayfire", "river", "labwc", "niri",
+    "mutter", "kwin_wayland", "kwin_x11", "xfwm4", "marco", "cinnamon", "budgie-wm"
+]
+
+processos = subprocess.run(["ps", "-e", "-o", "comm="], capture_output=True, text=True).stdout.splitlines()
+wm = "Desconhecido"
+
+for p in processos:
+    if p.lower() in wms_conhecidos:
+        wm = p
+        break
+
+if wm.startswith("kwin"):
+    wm = "KWin"
+
+def ler_gsettings(chave):
+    res = subprocess.run(
+        ["gsettings", "get", "org.gnome.desktop.interface", chave],
+        capture_output=True, text=True
+    )
+    if res.returncode == 0 and res.stdout.strip():
+        return res.stdout.strip().strip("'")
+    return None
+
+tema = None
+icones = None
+fonte = None
+
+if "KDE" in de.upper():
+    kdeglobals = os.path.expanduser("~/.config/kdeglobals")
+    if os.path.exists(kdeglobals):
+        cfg = configparser.ConfigParser(strict=False)
+        cfg.read(kdeglobals)
+        if "Icons" in cfg:
+            icones = cfg["Icons"].get("Theme")
+        if "General" in cfg:
+            tema = cfg["General"].get("ColorScheme")
+            fonte = cfg["General"].get("font")
+            if fonte:
+                partes_fonte = fonte.split(",")
+                if len(partes_fonte) >= 2:
+                    fonte = f"{partes_fonte[0]} {partes_fonte[1]}"
+
+if not tema:
+    tema = ler_gsettings("gtk-theme")
+if not icones:
+    icones = ler_gsettings("icon-theme")
+if not fonte:
+    fonte = ler_gsettings("font-name")
+
+if not tema or not icones or not fonte:
+    gtk3_ini = os.path.expanduser("~/.config/gtk-3.0/settings.ini")
+    if os.path.exists(gtk3_ini):
+        cfg = configparser.ConfigParser()
+        cfg.read(gtk3_ini)
+        if "Settings" in cfg:
+            tema = tema or cfg["Settings"].get("gtk-theme-name")
+            icones = icones or cfg["Settings"].get("gtk-icon-theme-name")
+            fonte = fonte or cfg["Settings"].get("gtk-font-name")
+
+tema = tema or "Desconhecido"
+icones = icones or "Desconhecido"
+fonte = fonte or "Desconhecido"
+
 
 # --- SISTEMA & SESSÃO ---
 C.print("[bold yellow]Sistema[/bold yellow]")
@@ -118,6 +189,14 @@ C.print("[bold cyan]  Uptime: [/bold cyan]" + uptime)
 C.print("[bold cyan]  Pacotes: [/bold cyan]" + pacotes)
 C.print("[bold cyan]  Shell: [/bold cyan]" + shell)
 C.print("[bold cyan]  Diretório: [/bold cyan]" + diretorio + "\n")
+
+# --- DESKTOP ---
+C.print("[bold yellow]Desktop[/bold yellow]")
+C.print("[bold cyan]  DE: [/bold cyan]" + de)
+C.print("[bold cyan]  WM: [/bold cyan]" + (f"{wm} ({sessao})" if sessao else wm))
+C.print("[bold cyan]  Tema: [/bold cyan]" + tema)
+C.print("[bold cyan]  Ícones: [/bold cyan]" + icones)
+C.print("[bold cyan]  Fonte: [/bold cyan]" + fonte + "\n")
 
 # --- HARDWARE ---
 C.print("[bold yellow]Hardware[/bold yellow]")

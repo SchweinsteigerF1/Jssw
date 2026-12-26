@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Schweinsteiger Pacheco Dias">
+    <meta name="description" content="Jssw é um painel simples para acompanhar informações do seu sistema Linux direto no terminal.">
+    <meta name="theme-color" content="#101510">
+    <link rel="stylesheet" href="assets/styles.css">
+    <title>Jssw — System Watcher para Linux</title>
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="#inicio" aria-label="Jssw, início">
+            <img src="assets/logotipo.png" alt="" width="42" height="42">
+            <span>Jssw</span>
+        </a>
+        <nav class="navigation" aria-label="Navegação principal">
+            <a href="#recursos">Recursos</a>
+            <a href="#instalacao">Instalação</a>
+            <a href="https://github.com/SchweinsteigerF1/Jssw">GitHub</a>
+        </nav>
+    </header>
+
+    <main id="inicio">
+        <section class="hero">
+            <p class="eyebrow">UM OLHAR RÁPIDO SOBRE O SEU LINUX</p>
+            <h1>Seu sistema.<br><span>Sem complicação.</span></h1>
+            <p class="hero-copy">O Jssw reúne informações do sistema, hardware e rede em um painel simples, direto no terminal.</p>
+            <div class="hero-actions">
+                <a class="button button-primary" href="#instalacao">Começar a usar</a>
+                <a class="button button-secondary" href="https://github.com/SchweinsteigerF1/Jssw">Ver no GitHub</a>
+            </div>
+            <img class="terminal-shot" src="assets/jssw.png" alt="Exemplo do painel Jssw exibido no terminal">
+        </section>
+
+        <section class="features section" id="recursos">
+            <p class="eyebrow">O QUE VOCÊ ENCONTRA</p>
+            <h2>O essencial, em um só lugar.</h2>
+            <div class="feature-grid">
+                <article class="feature-card">
+                    <h3>Sistema</h3>
+                    <p>Distribuição, kernel, uptime, pacotes instalados e mais.</p>
+                </article>
+                <article class="feature-card">
+                    <h3>Hardware</h3>
+                    <p>CPU, temperatura, GPU, memória e armazenamento.</p>
+                </article>
+                <article class="feature-card">
+                    <h3>Rede e energia</h3>
+                    <p>Conexão Wi-Fi, endereço IP e estado da bateria.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="install section" id="instalacao">
+            <p class="eyebrow">COMECE EM POUCOS PASSOS</p>
+            <h2>Rode no seu terminal.</h2>
+            <p class="aur-note">Pacote no AUR em breve. Por enquanto, instale pelo repositório:</p>
+            <pre><code>git clone https://github.com/SchweinsteigerF1/Jssw.git
+cd Jssw
+python -m pip install rich
+python jssw/jssw.py</code></pre>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <span>Jssw — Just a Simple System Watcher</span>
+        <a href="https://github.com/SchweinsteigerF1/Jssw">Código aberto no GitHub</a>
+    </footer>
+</body>
+</html>
