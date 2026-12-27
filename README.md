@@ -79,6 +79,7 @@ python jssw/jssw.py
 
 Saída esperada:
 
+
 ```text
 Just a Simple System Watcher • v0.1.0
 Copyright Schweinsteiger Pacheco Dias. All Rights Reserved.
@@ -89,6 +90,15 @@ Sistema
   Kernel: Versão do kernel
   Uptime: Tempo ligado
   Pacotes: Quantidade (pacman)
+  Shell: Shell atual
+  Diretório: Diretório atual
+
+Desktop
+  DE: Ambiente gráfico
+  WM: Gerenciador de janelas
+  Tema: Tema GTK ou KDE
+  Ícones: Pacote de ícones
+  Fonte: Fonte configurada
 
 Hardware
   Modelo: Modelo do computador
@@ -97,6 +107,9 @@ Hardware
   Temperatura: Temperatura atual
   GPU: Placa de vídeo
   RAM: Uso / total
+  Armazenamento: Uso / total
+  Brilho: Porcentagem
+  Volume: Porcentagem
 
 Rede & Energia
   Wi-Fi: Rede conectada

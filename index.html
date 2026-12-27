@@ -6,6 +6,7 @@
     <meta name="author" content="Schweinsteiger Pacheco Dias">
     <meta name="description" content="Jssw é um painel simples para acompanhar informações do seu sistema Linux direto no terminal.">
     <meta name="theme-color" content="#101510">
+    <meta name="keywords" content="Jssw, Linux, terminal, system watcher, monitoramento do sistema, hardware">
     <link rel="stylesheet" href="assets/styles.css">
     <title>Jssw — System Watcher para Linux</title>
 </head>
@@ -17,6 +18,7 @@
         </a>
         <nav class="navigation" aria-label="Navegação principal">
             <a href="#recursos">Recursos</a>
+            <a href="#visao-geral">Visão geral</a>
             <a href="#instalacao">Instalação</a>
             <a href="https://github.com/SchweinsteigerF1/Jssw">GitHub</a>
         </nav>
@@ -31,7 +33,13 @@
                 <a class="button button-primary" href="#instalacao">Começar a usar</a>
                 <a class="button button-secondary" href="https://github.com/SchweinsteigerF1/Jssw">Ver no GitHub</a>
             </div>
-            <img class="terminal-shot" src="assets/jssw.png" alt="Exemplo do painel Jssw exibido no terminal">
+            <div class="terminal-frame">
+                <div class="terminal-bar" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                    <b>jssw</b>
+                </div>
+                <img class="terminal-shot" src="assets/jssw.png" alt="Exemplo do painel Jssw exibido no terminal">
+            </div>
         </section>
 
         <section class="features section" id="recursos">
@@ -39,16 +47,38 @@
             <h2>O essencial, em um só lugar.</h2>
             <div class="feature-grid">
                 <article class="feature-card">
+                    <span class="feature-number">01</span>
                     <h3>Sistema</h3>
-                    <p>Distribuição, kernel, uptime, pacotes instalados e mais.</p>
+                    <p>Distribuição, hostname, kernel, uptime, shell, diretório e pacotes instalados.</p>
                 </article>
                 <article class="feature-card">
+                    <span class="feature-number">02</span>
                     <h3>Hardware</h3>
-                    <p>CPU, temperatura, GPU, memória e armazenamento.</p>
+                    <p>CPU, uso da CPU, temperatura, GPU, memória, armazenamento e bateria.</p>
                 </article>
                 <article class="feature-card">
+                    <span class="feature-number">03</span>
                     <h3>Rede e energia</h3>
-                    <p>Conexão Wi-Fi, endereço IP e estado da bateria.</p>
+                    <p>Wi-Fi, endereço IP, brilho da tela, volume de áudio e estado da bateria.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="overview section" id="visao-geral">
+            <p class="eyebrow">UMA VISÃO MAIS COMPLETA</p>
+            <h2>Uma leitura rápida de todo o ambiente.</h2>
+            <div class="overview-grid">
+                <article>
+                    <h3>Desktop</h3>
+                    <p>Identifica ambiente gráfico, gerenciador de janelas, tema, ícones e fonte.</p>
+                </article>
+                <article>
+                    <h3>Compatibilidade</h3>
+                    <p>Suporte de pacotes para pacman, dpkg, rpm e apk, com valores padrão quando algo não estiver disponível.</p>
+                </article>
+                <article>
+                    <h3>Robusto</h3>
+                    <p>Comandos e arquivos ausentes não interrompem a execução do painel.</p>
                 </article>
             </div>
         </section>

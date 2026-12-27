@@ -2,38 +2,65 @@
 import subprocess
 import os
 import configparser
+import re
+import shutil
 from rich.console import Console
 
 C = Console()
+
+env = os.environ.copy()
+env["LC_ALL"] = "C"
+env["LANG"] = "C"
+
+def executar(comando):
+    try:
+        return subprocess.run(
+            comando,
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+    except (FileNotFoundError, PermissionError):
+        return None
+
+def saida(comando):
+    resultado = executar(comando)
+    if resultado is None:
+        return ""
+    return resultado.stdout.strip()
 
 C.print("[bold cyan]Just a Simple System Watcher[/bold cyan] [dim]•[/dim] [bold green]v0.1.0[/bold green]")
 C.print("[dim]Copyright Schweinsteiger Pacheco Dias. All Rights Reserved.[/dim]\n")
 
 # 1. Comandos diretos (respondem em 1 linha só)
-modelo = subprocess.run(["cat", "/sys/devices/virtual/dmi/id/product_name"], capture_output=True, text=True).stdout.strip()
-kernel = subprocess.run(["uname", "-r"], capture_output=True, text=True).stdout.strip()
+modelo = saida(["cat", "/sys/devices/virtual/dmi/id/product_name"]) or "Desconhecido"
+kernel = saida(["uname", "-r"]) or "Desconhecido"
 
 # 2. Comandos que respondem um textão (precisam de 'for' para achar a linha)
-cpu_texto = subprocess.run(["lscpu"], capture_output=True, text=True).stdout
+cpu = "Desconhecido"
+cpu_texto = saida(["lscpu"])
 for linha in cpu_texto.splitlines():
-    if "Model name" in linha or "Nome do modelo" in linha:
-        cpu = linha.split(":")[1].strip()
+    if ":" in linha and linha.split(":", 1)[0].strip().lower() in ("model name", "nome do modelo"):
+        cpu = linha.split(":", 1)[1].strip()
         break
 
-gpu_texto = subprocess.run(["lspci"], capture_output=True, text=True).stdout
+gpu = "Desconhecido"
+gpu_texto = saida(["lspci"])
 for linha in gpu_texto.splitlines():
     if "VGA" in linha:
-        gpu = linha.split(": ")[1].strip()
+        gpu = linha.split(": ", 1)[1].strip() if ": " in linha else "Desconhecido"
         break
 
-ram_texto = subprocess.run(["free", "-h"], capture_output=True, text=True).stdout
+ram = "Desconhecido"
+ram_texto = saida(["free", "-h"])
 for linha in ram_texto.splitlines():
     if "Mem" in linha:
         partes = linha.split()
-        ram = partes[2] + " / " + partes[1]
+        if len(partes) >= 3:
+            ram = partes[2] + " / " + partes[1]
         break
 
-os_texto = subprocess.run(["cat", "/etc/os-release"], capture_output=True, text=True).stdout
+os_texto = saida(["cat", "/etc/os-release"])
 system = "Desconhecido"
 
 for linha in os_texto.splitlines():
@@ -41,13 +68,17 @@ for linha in os_texto.splitlines():
         system = linha.split("=", 1)[1].strip('"')
         break
 
-host = subprocess.check_output(["uname", "-n"], text=True).strip()
+host = saida(["uname", "-n"]) or "Desconhecido"
 
-disk_texto = subprocess.run(["df", "-h", "/"], capture_output=True, text=True).stdout
-partes_disk = disk_texto.splitlines()[1].split()
-disk = partes_disk[2] + " / " + partes_disk[1] + f" ({partes_disk[4]})"
+disk = "Desconhecido"
+disk_texto = saida(["df", "-h", "/"])
+linhas_disk = disk_texto.splitlines()
+if len(linhas_disk) >= 2:
+    partes_disk = linhas_disk[1].split()
+    if len(partes_disk) >= 5:
+        disk = partes_disk[2] + " / " + partes_disk[1] + f" ({partes_disk[4]})"
 
-uptime = subprocess.run(["uptime", "-p"], capture_output=True, text=True).stdout.strip()
+uptime = saida(["uptime", "-p"]) or "Desconhecido"
 
 shell = os.path.basename(os.environ.get("SHELL", ""))
 
@@ -56,22 +87,36 @@ diretorio = os.getcwd().replace(os.path.expanduser("~"), "~")
 bat_pasta = "/sys/class/power_supply/BAT1" if os.path.exists("/sys/class/power_supply/BAT1") else "/sys/class/power_supply/BAT0"
 
 if os.path.exists(bat_pasta):
-    porcentagem = subprocess.run(["cat", f"{bat_pasta}/capacity"], capture_output=True, text=True).stdout.strip()
-    status = subprocess.run(["cat", f"{bat_pasta}/status"], capture_output=True, text=True).stdout.strip()
-    bateria = f"{porcentagem}% ({status})"
+    porcentagem = saida(["cat", f"{bat_pasta}/capacity"])
+    status = saida(["cat", f"{bat_pasta}/status"])
+    if porcentagem.isdigit():
+        bateria = f"{porcentagem}% ({status or 'Estado desconhecido'})"
+    else:
+        bateria = "Estado da bateria indisponível"
 else:
     bateria = "Desktop / Sem bateria"
 
-pacotes_texto = subprocess.run(["pacman", "-Qq"], capture_output=True, text=True).stdout
-pacotes = str(len(pacotes_texto.splitlines())) + " (pacman)"
+pacotes = "Desconhecido"
+for comando, nome in (
+    (["pacman", "-Qq"], "pacman"),
+    (["dpkg-query", "-W"], "dpkg"),
+    (["rpm", "-qa"], "rpm"),
+    (["apk", "info"], "apk"),
+):
+    if shutil.which(comando[0]):
+        pacotes_texto = saida(comando)
+        if pacotes_texto:
+            pacotes = f"{len(pacotes_texto.splitlines())} ({nome})"
+        break
 
-ip_texto = subprocess.run(["ip", "-4", "-o", "addr", "show", "scope", "global"], capture_output=True, text=True).stdout.strip()
-ip_local = ip_texto.split()[3].split("/")[0] if ip_texto else "Offline"
+ip_texto = saida(["ip", "-4", "-o", "addr", "show", "scope", "global"])
+partes_ip = ip_texto.split()
+ip_local = partes_ip[3].split("/")[0] if len(partes_ip) >= 4 else "Offline"
 
-temp_raw = subprocess.run(["cat", "/sys/class/thermal/thermal_zone0/temp"], capture_output=True, text=True).stdout.strip()
+temp_raw = saida(["cat", "/sys/class/thermal/thermal_zone0/temp"])
 temp = f"{int(temp_raw) / 1000:.1f}°C" if temp_raw.isdigit() else "N/A"
 
-wifi_res = subprocess.run(["nmcli", "-t", "-f", "ACTIVE,SSID", "dev", "wifi"], capture_output=True, text=True).stdout
+wifi_res = saida(["nmcli", "-t", "-f", "ACTIVE,SSID", "dev", "wifi"])
 wifi = "Desconectado"
 for linha in wifi_res.splitlines():
     if linha.startswith("yes:") or linha.startswith("sim:"):
@@ -82,11 +127,15 @@ brilho = "N/A"
 pasta_backlight = "/sys/class/backlight"
 if os.path.exists(pasta_backlight) and os.listdir(pasta_backlight):
     tela = os.listdir(pasta_backlight)[0]
-    atual = int(subprocess.run(["cat", f"{pasta_backlight}/{tela}/brightness"], capture_output=True, text=True).stdout.strip())
-    maximo = int(subprocess.run(["cat", f"{pasta_backlight}/{tela}/max_brightness"], capture_output=True, text=True).stdout.strip())
-    brilho = f"{round((atual / maximo) * 100)}%"
+    atual_texto = saida(["cat", f"{pasta_backlight}/{tela}/brightness"])
+    maximo_texto = saida(["cat", f"{pasta_backlight}/{tela}/max_brightness"])
+    if atual_texto.isdigit() and maximo_texto.isdigit():
+        atual = int(atual_texto)
+        maximo = int(maximo_texto)
+        if maximo > 0:
+            brilho = f"{round((atual / maximo) * 100)}%"
 
-vol_texto = subprocess.run(["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"], capture_output=True, text=True).stdout.strip()
+vol_texto = saida(["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"])
 if "MUTED" in vol_texto:
     volume = "Mudo"
 elif "Volume:" in vol_texto:
@@ -96,15 +145,13 @@ else:
     volume = "N/A"
 
 cpu_uso = "N/A"
-top_texto = subprocess.run(["top", "-bn1"], capture_output=True, text=True).stdout
+top_texto = saida(["top", "-bn1"])
 for linha in top_texto.splitlines():
-    if "Cpu(s)" in linha:
-        partes = linha.replace(",", ".").split()
-        for i, p in enumerate(partes):
-            if p.startswith("id"):
-                ocioso = float(partes[i - 1])
-                cpu_uso = f"{100 - ocioso:.1f}%"
-                break
+    if "cpu(" in linha.lower().replace("%", ""):
+        idle = re.search(r"([0-9]+(?:[.,][0-9]+)?)\s*id", linha, re.IGNORECASE)
+        if idle:
+            ocioso = float(idle.group(1).replace(",", "."))
+            cpu_uso = f"{100 - ocioso:.1f}%"
         break
 
 sessao = os.environ.get("XDG_SESSION_TYPE", "").capitalize()
@@ -119,7 +166,7 @@ wms_conhecidos = [
     "mutter", "kwin_wayland", "kwin_x11", "xfwm4", "marco", "cinnamon", "budgie-wm"
 ]
 
-processos = subprocess.run(["ps", "-e", "-o", "comm="], capture_output=True, text=True).stdout.splitlines()
+processos = saida(["ps", "-e", "-o", "comm="]).splitlines()
 wm = "Desconhecido"
 
 for p in processos:
@@ -131,11 +178,8 @@ if wm.startswith("kwin"):
     wm = "KWin"
 
 def ler_gsettings(chave):
-    res = subprocess.run(
-        ["gsettings", "get", "org.gnome.desktop.interface", chave],
-        capture_output=True, text=True
-    )
-    if res.returncode == 0 and res.stdout.strip():
+    res = executar(["gsettings", "get", "org.gnome.desktop.interface", chave])
+    if res is not None and res.returncode == 0 and res.stdout.strip():
         return res.stdout.strip().strip("'")
     return None
 

@@ -60,6 +60,14 @@ a {
   color: $accent;
 }
 
+.navigation a:focus-visible,
+.button:focus-visible,
+.site-footer a:focus-visible,
+.brand:focus-visible {
+  outline: 2px solid $accent;
+  outline-offset: 4px;
+}
+
 .hero {
   padding: 88px 0 56px;
   text-align: center;
@@ -122,12 +130,52 @@ p {
   background: $surface;
 }
 
+.terminal-frame {
+  overflow: hidden;
+  border: 1px solid #283449;
+  border-radius: 10px;
+  background: $surface;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+}
+
+.terminal-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 14px;
+  border-bottom: 1px solid #283449;
+  color: $muted;
+  text-align: left;
+}
+
+.terminal-bar span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: $accent;
+}
+
+.terminal-bar span:nth-child(2) {
+  background: #e5c07b;
+}
+
+.terminal-bar span:nth-child(3) {
+  background: #98c379;
+}
+
+.terminal-bar b {
+  margin-left: auto;
+  margin-right: auto;
+  padding-right: 27px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
 .terminal-shot {
   display: block;
   width: 100%;
   height: auto;
-  border: 1px solid #283449;
-  border-radius: 10px;
 }
 
 .section {
@@ -155,6 +203,51 @@ p {
 .feature-card h3 {
   margin-bottom: 8px;
   color: $accent;
+}
+
+.feature-card {
+  position: relative;
+  min-height: 178px;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.feature-card:hover {
+  border-color: #526d96;
+  transform: translateY(-3px);
+}
+
+.feature-number {
+  display: block;
+  margin-bottom: 20px;
+  color: #526d96;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.overview {
+  border-top: 1px solid #283449;
+}
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.overview-grid article {
+  padding: 20px 0;
+  border-top: 2px solid #283449;
+}
+
+.overview-grid h3 {
+  margin-bottom: 8px;
+  color: $accent;
+}
+
+.overview-grid p {
+  margin-bottom: 0;
+  color: $muted;
 }
 
 .feature-card p,
@@ -208,6 +301,9 @@ pre {
   }
 
   .feature-grid {
+    grid-template-columns: 1fr;
+  }
+  .overview-grid {
     grid-template-columns: 1fr;
   }
 
