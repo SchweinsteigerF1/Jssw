@@ -11,6 +11,7 @@
     <title>Jssw — System Watcher para Linux</title>
 </head>
 <body>
+    <div class="page-glow" aria-hidden="true"></div>
     <header class="site-header">
         <a class="brand" href="#inicio" aria-label="Jssw, início">
             <img src="assets/logotipo.png" alt="" width="42" height="42">
@@ -25,7 +26,7 @@
     </header>
 
     <main id="inicio">
-        <section class="hero">
+        <section class="hero reveal">
             <p class="eyebrow">UM OLHAR RÁPIDO SOBRE O SEU LINUX</p>
             <h1>Seu sistema.<br><span>Sem complicação.</span></h1>
             <p class="hero-copy">O Jssw reúne informações do sistema, hardware e rede em um painel simples, direto no terminal.</p>
@@ -42,7 +43,7 @@
             </div>
         </section>
 
-        <section class="features section" id="recursos">
+        <section class="features section reveal" id="recursos">
             <p class="eyebrow">O QUE VOCÊ ENCONTRA</p>
             <h2>O essencial, em um só lugar.</h2>
             <div class="feature-grid">
@@ -64,7 +65,7 @@
             </div>
         </section>
 
-        <section class="overview section" id="visao-geral">
+        <section class="overview section reveal" id="visao-geral">
             <p class="eyebrow">UMA VISÃO MAIS COMPLETA</p>
             <h2>Uma leitura rápida de todo o ambiente.</h2>
             <div class="overview-grid">
@@ -83,7 +84,7 @@
             </div>
         </section>
 
-        <section class="install section" id="instalacao">
+        <section class="install section reveal" id="instalacao">
             <p class="eyebrow">COMECE EM POUCOS PASSOS</p>
             <h2>Rode no seu terminal.</h2>
             <p class="aur-note">Pacote no AUR em breve. Por enquanto, instale pelo repositório:</p>
@@ -98,5 +99,23 @@ python jssw/jssw.py</code></pre>
         <span>Jssw — Just a Simple System Watcher</span>
         <a href="https://github.com/SchweinsteigerF1/Jssw">Código aberto no GitHub</a>
     </footer>
+    <script>
+        const revealElements = document.querySelectorAll(".reveal");
+
+        if ("IntersectionObserver" in window) {
+            const revealObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("is-visible");
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.14 });
+
+            revealElements.forEach((element) => revealObserver.observe(element));
+        } else {
+            revealElements.forEach((element) => element.classList.add("is-visible"));
+        }
+    </script>
 </body>
 </html>
