@@ -5,7 +5,6 @@
 # Jssw
 
 ### Just a Simple System Watcher
-Site: https://schweinsteigerf1.github.io/Jssw/
 
 Um painel rápido e elegante no terminal para visualizar informações do seu sistema Linux.
 
