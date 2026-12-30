@@ -17,7 +17,8 @@ source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v.$pkgver.tar.gz")
 sha256sums=('SKIP')
 
 package() {
-    cd "$srcdir/Jssw-$pkgver"
+    cd "$srcdir/Jssw-v.$pkgver"
     install -Dm755 "jssw/jssw.py" "$pkgdir/usr/bin/jssw"
     install -Dm644 "LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
+
