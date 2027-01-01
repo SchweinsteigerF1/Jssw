@@ -23,7 +23,7 @@ O projeto está na versão **0.1.0** e foi desenvolvido em Python com a bibliote
 
 <div align="center">
 
-<img src="assets/Jssw.png" alt="Tela do Jssw no terminal" width="760">
+<img src="assets/jssw.png" alt="Tela do Jssw no terminal" width="760">
 
 </div>
 
